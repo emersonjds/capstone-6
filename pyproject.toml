@@ -29,3 +29,8 @@ packages = ["src/portobank_evals"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--cov=portobank_evals --cov-branch --cov-report=term-missing --cov-fail-under=90"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["src", "tests"]
