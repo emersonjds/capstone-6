@@ -34,7 +34,7 @@ def test_answer_sends_numbered_chunks_and_returns_the_response():
     client = FakeClient("  A LCI é isenta de IR [Trecho 2].  ")
     collection = FakeCollection()
 
-    result = build(client, collection).answer("LCI paga imposto?", k=2)
+    result = build(client, collection).answer("LCI paga imposto?", top_k=2)
 
     assert collection.calls == [([[0.1, 0.2]], 2)]
     assert result == {

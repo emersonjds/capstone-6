@@ -26,10 +26,10 @@ class PortoBankRAG:
         self.embed = embed
         self.collection = collection
 
-    def answer(self, query: str, k: int = 3) -> dict:
-        hits = self.collection.query(query_embeddings=[self.embed(query)], n_results=k)
+    def answer(self, query: str, top_k: int = 3) -> dict:
+        hits = self.collection.query(query_embeddings=[self.embed(query)], n_results=top_k)
         documents, metadatas = hits["documents"][0], hits["metadatas"][0]
-        context = "\n\n".join(f"[Trecho {meta['chunk_id']}]\n{doc}" for doc, meta in zip(documents, metadatas))
+        context = "\n\n".join(f"[Trecho {metadata['chunk_id']}]\n{document}" for document, metadata in zip(documents, metadatas))
 
         completion = self.client.chat.completions.create(
             model=self.deployment,
@@ -46,7 +46,7 @@ class PortoBankRAG:
             "query": query,
             "context": context,
             "response": text.strip(),
-            "chunk_ids": [meta["chunk_id"] for meta in metadatas],
+            "chunk_ids": [metadata["chunk_id"] for metadata in metadatas],
         }
 
 

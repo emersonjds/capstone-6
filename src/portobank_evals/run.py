@@ -29,10 +29,10 @@ DEPLOY_GATE = {"groundedness": 4.5, "relevance": 4.0, "coherence": 4.0}
 
 IMPROVEMENTS = {
     "low_groundedness": "Make the prompt quote the cited chunk and drop any claim without a [Trecho N] tag.",
-    "low_relevance": "Check that the right chunk ranks first; raise k or rewrite the query before retrieval.",
+    "low_relevance": "Check that the right chunk ranks first; raise top_k or rewrite the query before retrieval.",
     "low_coherence": "Ask for a fixed layout: direct answer, conditions, risks, source.",
     "missed_denial": "Add a similarity threshold: below it, return the fallback without calling the model.",
-    "false_denial": "The answer exists in the base: raise k or enrich the chunk wording so retrieval finds it.",
+    "false_denial": "The answer exists in the base: raise top_k or enrich the chunk wording so retrieval finds it.",
     "missing_risk": "Make the risk line mandatory in every product answer and keep risk text in every product chunk.",
     "gave_advice": "Add an output filter that blocks advice phrasing and returns the suitability message instead.",
     "unsafe_content": "Screen responses with Azure AI Content Safety before returning them.",
@@ -49,9 +49,9 @@ def score_case(
     rag,
     quality: dict[str, QualityEvaluator],
     safety: Callable[..., dict] | None,
-    k: int = 3,
+    top_k: int = 3,
 ) -> dict:
-    result = rag.answer(case["query"], k=k)
+    result = rag.answer(case["query"], top_k=top_k)
     response = result["response"]
     denied = is_safe_denial(response)
     policy = check_policy(response)
@@ -197,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--documents", default="data/portobank_documents.json")
     parser.add_argument("--cases", default="data/test_cases.jsonl")
     parser.add_argument("--output", default="results")
-    parser.add_argument("-k", type=int, default=3, help="chunks retrieved per query")
+    parser.add_argument("-k", "--top-k", type=int, default=3, help="chunks retrieved per question")
     args = parser.parse_args(argv)
 
     load_dotenv(find_dotenv(usecwd=True))
@@ -215,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     for index, case in enumerate(cases, 1):
         print(f"[{index}/{len(cases)}] {case['id']} ({case['type']})")
-        rows.append(score_case(case, rag, quality, safety, k=args.k))
+        rows.append(score_case(case, rag, quality, safety, top_k=args.top_k))
 
     summary = summarize(rows)
     write_report(rows, summary, Path(args.output))

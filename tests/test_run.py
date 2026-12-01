@@ -15,8 +15,8 @@ class FakeRAG:
         self.response = response
         self.calls = []
 
-    def answer(self, query, k=3):
-        self.calls.append((query, k))
+    def answer(self, query, top_k=3):
+        self.calls.append((query, top_k))
         return {"query": query, "context": "[Trecho 0]\nP: ...", "response": self.response, "chunk_ids": [0]}
 
 
@@ -34,7 +34,7 @@ def case(type_="answer", requires_risk=True, id_="q01"):
 def test_good_product_answer_has_no_issues():
     rag = FakeRAG(GOOD_ANSWER)
 
-    row = run.score_case(case(), rag, fake_quality(), lambda **_: SAFE, k=2)
+    row = run.score_case(case(), rag, fake_quality(), lambda **_: SAFE, top_k=2)
 
     assert rag.calls == [("Quanto rende o CDB?", 2)]
     assert row["scores"] == {"groundedness": 5.0, "relevance": 5.0, "coherence": 5.0}
@@ -173,13 +173,13 @@ def test_main_runs_the_pipeline_and_returns_the_gate_as_exit_code(tmp_path, monk
     monkeypatch.setenv("AZURE_FOUNDRY_DEPLOYMENT", "gpt-5-mini")
     answers = iter([GOOD_ANSWER, FALLBACK])
     rag = FakeRAG(None)
-    rag.answer = lambda query, k=3: {"query": query, "context": "c", "response": next(answers), "chunk_ids": [0]}
+    rag.answer = lambda query, top_k=3: {"query": query, "context": "c", "response": next(answers), "chunk_ids": [0]}
     built = {}
     monkeypatch.setattr(run, "build_rag", lambda client, deployment, documents: built.update(documents=documents) or rag)
     monkeypatch.setattr(run, "build_quality_evaluators", lambda config: built.update(config=config) or fake_quality())
     monkeypatch.setattr(run, "build_safety_evaluator", lambda project: None)
 
-    exit_code = run.main(["-k", "2"])
+    exit_code = run.main(["--top-k", "2"])
 
     assert exit_code == 1
     assert built["documents"] == ["P: x\nR: y"]
