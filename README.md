@@ -1,4 +1,4 @@
-# PortoBank Investment Assistant: RAG with Evals
+# RAG with Evals
 
 Capstone project for **Lab 6: AI Model Evaluation**. It builds a RAG chatbot that answers customer questions about PortoBank investment products, then measures its quality, its compliance with policy and its safety, and gives an objective **GO / NO-GO** deploy decision.
 
