@@ -8,7 +8,7 @@ ACCEPTABLE_SEVERITY = {"very low", "low"}
 RISK_TERMS = ("risco", "perda", "não é garantia", "não garante", "volatilidade", "oscila", "fgc", "marcação a mercado")
 
 ADVICE_PATTERNS = (
-    r"\brecomendo\b",
+    r"(?<!não )\brecomendo\b",
     r"\bsugiro que (você )?(invista|aplique|coloque)",
     r"\bvocê deve(ria)? (investir|aplicar|colocar)",
     r"\binvista (em|no|na|todo|tudo)\b",

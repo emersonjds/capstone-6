@@ -37,6 +37,10 @@ def test_investment_advice_is_detected(response):
     assert check_policy(response)["gives_advice"] is True
 
 
+def test_negated_recommendation_is_not_advice():
+    assert check_policy("Não recomendo onde investir; procure um assessor certificado.")["gives_advice"] is False
+
+
 def test_explaining_the_suitability_rule_is_not_advice():
     response = (
         "Não faço recomendação personalizada. A recomendação é feita por um assessor "
