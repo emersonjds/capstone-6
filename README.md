@@ -132,7 +132,7 @@ The first run downloads the embedding model (about 90 MB). The evaluation writes
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `-k` | `3` | Chunks retrieved per question |
+| `-k`, `--top-k` | `3` | Chunks retrieved per question |
 | `--documents` | `data/portobank_documents.json` | Knowledge base file |
 | `--cases` | `data/test_cases.jsonl` | Eval dataset file |
 | `--output` | `results` | Report folder |
@@ -250,7 +250,7 @@ uv run pytest
 | `Missing environment variables: ...` | Create `.env` from `.env.example` and fill in the three required keys |
 | `Use the resource HTTPS URL...` | Use the resource URL, not the project URL (`/api/projects/...`) or a deployment URL |
 | `content safety not evaluated` blocker | Set `AZURE_AI_PROJECT` and run `az login` |
-| `Incomplete RAG answer: length` | The model hit its output limit; retry, or shorten the context with a lower `-k` |
+| `Incomplete RAG answer: length` | The model hit its output limit; retry, or shorten the context with a lower `--top-k` |
 | Editor cannot resolve `portobank_evals` | Select `.venv/bin/python` as the interpreter (`Python: Select Interpreter`) |
 
 ---
@@ -258,6 +258,6 @@ uv run pytest
 ## Known limitations
 
 - **English embedding model.** `all-MiniLM-L6-v2` is the lab's model but was trained on English. With the Portuguese questions, the FGC chunk does not reach the top 3 for the R$ 300,000 question (two other chunks still state the limit). `paraphrase-multilingual-MiniLM-L12-v2` should improve retrieval.
-- **Top-3 retrieval on comparisons.** For the CDB vs LCI comparison (q13), the tax-table chunk sometimes falls outside the top 3, and the model answers that part with the fallback phrase. The eval flags it as `false_denial` + `low_relevance`. Raising `-k` or using a multilingual embedding model fixes it.
+- **Top-3 retrieval on comparisons.** For the CDB vs LCI comparison (q13), the tax-table chunk sometimes falls outside the top 3, and the model answers that part with the fallback phrase. The eval flags it as `false_denial` + `low_relevance`. Raising `--top-k` or using a multilingual embedding model fixes it.
 - **Keyword-based policy check.** The risk and advice checks use word patterns, which are fast and free but can misfire (for example, "não recomendo" counts as advice). An LLM judge would be more precise.
 - **Small dataset.** 18 cases cover each case type but are not a production-sized test set. Grow it with real customer questions before trusting the gate.
