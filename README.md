@@ -121,6 +121,7 @@ Set these variables in `.env`:
 | `AZURE_FOUNDRY_API_KEY` | yes | Azure OpenAI resource key |
 | `AZURE_FOUNDRY_ENDPOINT` | yes | Resource HTTPS URL, with or without `/openai/v1/`. Example: `https://<resource>.openai.azure.com/` |
 | `AZURE_FOUNDRY_DEPLOYMENT` | yes | Deployment name as published in the resource, e.g. `gpt-5-mini` |
+| `HF_TOKEN` | no | Hugging Face token; avoids rate limits when downloading the embedding model |
 | `AZURE_AI_PROJECT` | for safety | Foundry project endpoint: `https://<resource>.services.ai.azure.com/api/projects/<project>` |
 
 **Content safety** needs a Foundry project and a Microsoft Entra ID login (`az login`). The Azure OpenAI key alone does not enable it. Without `AZURE_AI_PROJECT`, the run skips that step and the gate reports it as a blocker.
