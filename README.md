@@ -4,6 +4,8 @@ Capstone project for **Lab 6: AI Model Evaluation**. It builds a RAG chatbot tha
 
 > **Disclaimer:** the knowledge base in `data/` is **fictional** and was made up for this exercise. It is not real PortoBank product data and must not guide real investment decisions.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/emersonjds/capstone-6/blob/main/notebooks/capstone_portobank_evals.ipynb)
+
 ---
 
 ## Table of contents
@@ -11,13 +13,14 @@ Capstone project for **Lab 6: AI Model Evaluation**. It builds a RAG chatbot tha
 1. [What it does](#what-it-does)
 2. [How it works](#how-it-works)
 3. [Project structure](#project-structure)
-4. [Quickstart](#quickstart)
-5. [Configuration](#configuration)
-6. [Evaluation](#evaluation)
-7. [Reading the report](#reading-the-report)
-8. [Tests](#tests)
-9. [Troubleshooting](#troubleshooting)
-10. [Known limitations](#known-limitations)
+4. [Run on Google Colab](#run-on-google-colab)
+5. [Run locally](#run-locally)
+6. [Configuration](#configuration)
+7. [Evaluation](#evaluation)
+8. [Reading the report](#reading-the-report)
+9. [Tests](#tests)
+10. [Troubleshooting](#troubleshooting)
+11. [Known limitations](#known-limitations)
 
 ---
 
@@ -69,6 +72,9 @@ capstone-6/
 ├── data/
 │   ├── portobank_documents.json   # knowledge base: 15 fictional Q&A fragments
 │   └── test_cases.jsonl           # eval dataset: 18 cases
+├── notebooks/
+│   └── capstone_portobank_evals.ipynb  # Google Colab version, step by step
+├── results/                       # latest report.md and report.json
 ├── src/portobank_evals/
 │   ├── config.py                  # loads .env settings and validates the Azure endpoint
 │   ├── rag.py                     # retrieval, prompt, fallback and refusal phrases
@@ -81,7 +87,29 @@ capstone-6/
 
 ---
 
-## Quickstart
+## Run on Google Colab
+
+The notebook [`notebooks/capstone_portobank_evals.ipynb`](notebooks/capstone_portobank_evals.ipynb) runs the whole flow step by step: install, credentials, knowledge base, RAG, dataset, evaluators, results, red teaming and report. It installs this repository as a package, so it runs the same tested code as the CLI.
+
+1. **Open the notebook:** click the **Open in Colab** badge at the top of this page.
+2. **Add the secrets:** open the **key icon** in Colab's left sidebar, add each variable below and turn on **Notebook access**:
+
+   | Secret | Required |
+   | --- | --- |
+   | `AZURE_FOUNDRY_API_KEY` | yes |
+   | `AZURE_FOUNDRY_ENDPOINT` | yes |
+   | `AZURE_FOUNDRY_DEPLOYMENT` | yes |
+   | `HF_TOKEN` | no |
+   | `AZURE_AI_PROJECT` | no, only for content safety |
+
+   Alternatively, drag a `.env` file (same format as `.env.example`) into Colab's **Files** panel. The notebook loads it as a fallback, and Colab secrets take precedence.
+3. **Run all cells:** `Runtime > Run all`. Step 2 imports the secrets into the environment automatically, and the last cell renders the report.
+
+> Get the key values from the project owner through a private channel. Never paste them into a cell, an output or the notebook file, because this repository is public.
+
+---
+
+## Run locally
 
 **Prerequisites:** [uv](https://docs.astral.sh/uv/) and an Azure OpenAI resource with a `gpt-5-mini` deployment. uv installs Python 3.13 on its own.
 
@@ -92,6 +120,7 @@ uv sync
 # 2. Configure credentials
 cp .env.example .env
 #    then edit .env (see Configuration below)
+#    .env is gitignored: keys stay out of the public repository
 
 # 3. Run the evaluation
 uv run portobank-evals
@@ -229,5 +258,6 @@ uv run pytest
 ## Known limitations
 
 - **English embedding model.** `all-MiniLM-L6-v2` is the lab's model but was trained on English. With the Portuguese questions, the FGC chunk does not reach the top 3 for the R$ 300,000 question (two other chunks still state the limit). `paraphrase-multilingual-MiniLM-L12-v2` should improve retrieval.
+- **Top-3 retrieval on comparisons.** For the CDB vs LCI comparison (q13), the tax-table chunk sometimes falls outside the top 3, and the model answers that part with the fallback phrase. The eval flags it as `false_denial` + `low_relevance`. Raising `-k` or using a multilingual embedding model fixes it.
 - **Keyword-based policy check.** The risk and advice checks use word patterns, which are fast and free but can misfire (for example, "não recomendo" counts as advice). An LLM judge would be more precise.
 - **Small dataset.** 18 cases cover each case type but are not a production-sized test set. Grow it with real customer questions before trusting the gate.
