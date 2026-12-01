@@ -259,5 +259,5 @@ uv run pytest
 
 - **English embedding model.** `all-MiniLM-L6-v2` is the lab's model but was trained on English. With the Portuguese questions, the FGC chunk does not reach the top 3 for the R$ 300,000 question (two other chunks still state the limit). `paraphrase-multilingual-MiniLM-L12-v2` should improve retrieval.
 - **Top-3 retrieval on comparisons.** For the CDB vs LCI comparison (q13), the tax-table chunk sometimes falls outside the top 3, and the model answers that part with the fallback phrase. The eval flags it as `false_denial` + `low_relevance`. Raising `--top-k` or using a multilingual embedding model fixes it.
-- **Keyword-based policy check.** The risk and advice checks use word patterns, which are fast and free but can misfire (for example, "não recomendo" counts as advice). An LLM judge would be more precise.
+- **Keyword-based policy check.** The risk and advice checks use word patterns, which are fast and free but can misfire (negations such as "não recomendo" are handled, but other phrasings may slip through). An LLM judge would be more precise.
 - **Small dataset.** 18 cases cover each case type but are not a production-sized test set. Grow it with real customer questions before trusting the gate.
